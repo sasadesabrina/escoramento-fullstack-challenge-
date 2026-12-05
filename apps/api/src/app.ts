@@ -5,9 +5,11 @@ import { isDatabaseConnected } from "./infra/database/mongoose";
 import { errorMiddleware } from "./shared/errors/error-middleware";
 import { handleMulterError } from "./middlewares/upload.middleware";
 import { createRequestRouter, RequestRoutesDependencies } from "./modules/requests/request.routes";
+import { createAdminRequestRouter } from "./modules/requests/admin-request.routes";
 
 export interface AppDependencies {
   requests: RequestRoutesDependencies;
+  adminApiKey?: string;
 }
 
 export function createApp(corsOrigin: string, dependencies?: AppDependencies): express.Express {
@@ -39,6 +41,10 @@ export function createApp(corsOrigin: string, dependencies?: AppDependencies): e
 
   if (dependencies) {
     app.use(createRequestRouter(dependencies.requests));
+    app.use(createAdminRequestRouter({
+      requestStore: dependencies.requests.requestStore,
+      adminApiKey: dependencies.adminApiKey ?? process.env.ADMIN_API_KEY ?? ""
+    }));
   }
 
   app.use(handleMulterError);

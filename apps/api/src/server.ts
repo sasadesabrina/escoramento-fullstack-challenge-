@@ -20,6 +20,7 @@ async function start(): Promise<void> {
   });
 
   const app = createApp(environment.CORS_ORIGIN, {
+    adminApiKey: environment.ADMIN_API_KEY,
     requests: {
       storage,
       requestStore: new MongooseRequestStore()
