@@ -1,5 +1,17 @@
-import "dotenv/config";
+import path from "node:path";
+import dotenv from "dotenv";
 import { z } from "zod";
+
+const environmentPaths = [
+  path.resolve(process.cwd(), ".env"),
+  path.resolve(process.cwd(), "../../.env"),
+  path.resolve(process.cwd(), "apps/api/.env")
+];
+
+// Load in file order without overriding variables already exported by the shell.
+for (const environmentPath of environmentPaths) {
+  dotenv.config({ path: environmentPath, override: false });
+}
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3001),
