@@ -51,6 +51,38 @@ class AdminTestStore implements RequestStore {
     this.records.set(id, updated);
     return updated;
   }
+
+  async createDocument(requestId: string, document: RequestDocumentData): Promise<RequestDocumentData | null> {
+    const found = this.records.get(requestId);
+    if (!found) return null;
+    this.records.set(requestId, { ...found, documents: [...found.documents, document] });
+    return document;
+  }
+
+  async updateDocument(requestId: string, documentId: string, _oldStorageKey: string, replacement: RequestDocumentData): Promise<RequestDocumentData | null> {
+    const found = this.records.get(requestId);
+    if (!found) return null;
+    const index = found.documents.findIndex((item) => item.id === documentId);
+    if (index < 0) return null;
+    const documents = [...found.documents]; documents[index] = replacement;
+    this.records.set(requestId, { ...found, documents });
+    return replacement;
+  }
+
+  async deleteDocument(requestId: string, documentId: string): Promise<boolean> {
+    const found = this.records.get(requestId);
+    if (!found) return false;
+    this.records.set(requestId, { ...found, documents: found.documents.filter((item) => item.id !== documentId) });
+    return true;
+  }
+
+  async getDocument(requestId: string, documentId: string): Promise<RequestDocumentData | null> {
+    return this.records.get(requestId)?.documents.find((item) => item.id === documentId) ?? null;
+  }
+
+  async listDocuments(requestId: string): Promise<RequestDocumentData[]> {
+    return this.records.get(requestId)?.documents ?? [];
+  }
 }
 
 function makeRequest(status: RequestData["status"] = "PENDING", offsetMinutes = 0): RequestData {

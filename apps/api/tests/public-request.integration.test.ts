@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import { InMemoryFileStorage } from "../src/infra/storage/in-memory-file-storage";
 import { RequestStore } from "../src/modules/requests/request-store.interface";
-import { RequestData } from "../src/modules/requests/request.model";
+import { RequestData, RequestDocumentData } from "../src/modules/requests/request.model";
 
 class TestRequestStore implements RequestStore {
   readonly records = new Map<string, RequestData>();
@@ -19,6 +19,40 @@ class TestRequestStore implements RequestStore {
 
   async findByPublicId(id: string): Promise<RequestData | null> {
     return this.records.get(id) ?? null;
+  }
+  async findById(id: string): Promise<RequestData | null> {
+    return this.records.get(id) ?? null;
+  }
+  async list(status: RequestData["status"] | undefined, page: number, limit: number) {
+    const all = Array.from(this.records.values()).filter((item) => !status || item.status === status);
+    return { data: all.slice((page - 1) * limit, page * limit), total: all.length };
+  }
+  async updateEditableFields(id: string, fields: Partial<Pick<RequestData, "name" | "email" | "phone" | "description">>): Promise<RequestData | null> {
+    const found = this.records.get(id); if (!found) return null;
+    const updated = { ...found, ...fields }; this.records.set(id, updated); return updated;
+  }
+  async updateStatus(id: string, currentStatus: RequestData["status"], nextStatus: RequestData["status"]): Promise<RequestData | null> {
+    const found = this.records.get(id); if (!found || found.status !== currentStatus) return null;
+    const updated = { ...found, status: nextStatus }; this.records.set(id, updated); return updated;
+  }
+  async createDocument(requestId: string, document: RequestDocumentData): Promise<RequestDocumentData | null> {
+    const found = this.records.get(requestId); if (!found) return null;
+    this.records.set(requestId, { ...found, documents: [...found.documents, document] }); return document;
+  }
+  async updateDocument(requestId: string, documentId: string, _oldStorageKey: string, replacement: RequestDocumentData): Promise<RequestDocumentData | null> {
+    const found = this.records.get(requestId); if (!found) return null;
+    const documents = found.documents.map((item) => item.id === documentId ? replacement : item);
+    this.records.set(requestId, { ...found, documents }); return replacement;
+  }
+  async deleteDocument(requestId: string, documentId: string): Promise<boolean> {
+    const found = this.records.get(requestId); if (!found) return false;
+    this.records.set(requestId, { ...found, documents: found.documents.filter((item) => item.id !== documentId) }); return true;
+  }
+  async getDocument(requestId: string, documentId: string): Promise<RequestDocumentData | null> {
+    return this.records.get(requestId)?.documents.find((item) => item.id === documentId) ?? null;
+  }
+  async listDocuments(requestId: string): Promise<RequestDocumentData[]> {
+    return this.records.get(requestId)?.documents ?? [];
   }
 }
 

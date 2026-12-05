@@ -13,6 +13,7 @@ const upload = multer({
 });
 
 export const filesUploadMiddleware = upload.array("files", 5);
+export const documentUploadMiddleware = upload.fields([{ name: "file", maxCount: 1 }]);
 
 export function handleMulterError(error: unknown, _request: Request, _response: Response, next: NextFunction): void {
   if (error instanceof MulterError) {

@@ -6,6 +6,7 @@ import { errorMiddleware } from "./shared/errors/error-middleware";
 import { handleMulterError } from "./middlewares/upload.middleware";
 import { createRequestRouter, RequestRoutesDependencies } from "./modules/requests/request.routes";
 import { createAdminRequestRouter } from "./modules/requests/admin-request.routes";
+import { createAdminDocumentRouter } from "./modules/documents/admin-document.routes";
 
 export interface AppDependencies {
   requests: RequestRoutesDependencies;
@@ -41,6 +42,11 @@ export function createApp(corsOrigin: string, dependencies?: AppDependencies): e
 
   if (dependencies) {
     app.use(createRequestRouter(dependencies.requests));
+    app.use(createAdminDocumentRouter({
+      requestStore: dependencies.requests.requestStore,
+      storage: dependencies.requests.storage,
+      adminApiKey: dependencies.adminApiKey ?? process.env.ADMIN_API_KEY ?? ""
+    }));
     app.use(createAdminRequestRouter({
       requestStore: dependencies.requests.requestStore,
       adminApiKey: dependencies.adminApiKey ?? process.env.ADMIN_API_KEY ?? ""
