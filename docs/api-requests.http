@@ -1,0 +1,121 @@
+@apiUrl = http://localhost:3001
+@adminKey = change-this-local-admin-key
+@requestId = 00000000-0000-0000-0000-000000000000
+@accessToken = substitua-pelo-token-retornado-na-criacao
+@documentId = substitua-pelo-documentId
+
+### Saúde da API
+GET {{apiUrl}}/health
+
+### Criar solicitação sem arquivos
+POST {{apiUrl}}/requests
+Content-Type: multipart/form-data; boundary=----EscoramentoBoundary
+
+------EscoramentoBoundary
+Content-Disposition: form-data; name="name"
+
+Construtora Alfa
+------EscoramentoBoundary
+Content-Disposition: form-data; name="email"
+
+carlos.mendes@construtoraalfa.com.br
+------EscoramentoBoundary
+Content-Disposition: form-data; name="phone"
+
+(11) 99999-9999
+------EscoramentoBoundary
+Content-Disposition: form-data; name="description"
+
+Locação de estacas prancha e blindagem de vala para escavação de 8 m, com prazo inicial de 30 dias.
+------EscoramentoBoundary--
+
+### Consultar solicitação pública
+GET {{apiUrl}}/public/requests/{{requestId}}
+X-Access-Token: {{accessToken}}
+
+### Gerar URL pública de documento
+GET {{apiUrl}}/public/requests/{{requestId}}/documents/{{documentId}}/download-url
+X-Access-Token: {{accessToken}}
+
+### Listar solicitações administrativas
+GET {{apiUrl}}/admin/requests?page=1&limit=10
+Authorization: Bearer {{adminKey}}
+
+### Filtrar solicitações por status
+GET {{apiUrl}}/admin/requests?page=1&limit=10&status=PENDING
+Authorization: Bearer {{adminKey}}
+
+### Detalhar solicitação administrativa
+GET {{apiUrl}}/admin/requests/{{requestId}}
+Authorization: Bearer {{adminKey}}
+
+### Editar dados cadastrais
+PATCH {{apiUrl}}/admin/requests/{{requestId}}
+Authorization: Bearer {{adminKey}}
+Content-Type: application/json
+
+{
+  "name": "Construtora Alfa Engenharia",
+  "phone": "(11) 98888-7777",
+  "description": "Necessidade de escoramento para vala de 10 m de profundidade, estacas prancha e blindagens metálicas."
+}
+
+### Colocar em análise
+PATCH {{apiUrl}}/admin/requests/{{requestId}}/status
+Authorization: Bearer {{adminKey}}
+Content-Type: application/json
+
+{
+  "status": "UNDER_REVIEW"
+}
+
+### Aprovar solicitação
+PATCH {{apiUrl}}/admin/requests/{{requestId}}/status
+Authorization: Bearer {{adminKey}}
+Content-Type: application/json
+
+{
+  "status": "APPROVED"
+}
+
+### Cancelar solicitação
+PATCH {{apiUrl}}/admin/requests/{{requestId}}/status
+Authorization: Bearer {{adminKey}}
+Content-Type: application/json
+
+{
+  "status": "CANCELLED"
+}
+
+### Adicionar documento (VS Code REST Client)
+# Crie um PDF pequeno e ajuste o caminho do arquivo.
+POST {{apiUrl}}/admin/requests/{{requestId}}/documents
+Authorization: Bearer {{adminKey}}
+Content-Type: multipart/form-data; boundary=----EscoramentoDocument
+
+------EscoramentoDocument
+Content-Disposition: form-data; name="file"; filename="plano-escavacao.pdf"
+Content-Type: application/pdf
+
+< ./exemplo-documento.pdf
+------EscoramentoDocument--
+
+### Substituir documento
+PUT {{apiUrl}}/admin/requests/{{requestId}}/documents/{{documentId}}
+Authorization: Bearer {{adminKey}}
+Content-Type: multipart/form-data; boundary=----EscoramentoReplacement
+
+------EscoramentoReplacement
+Content-Disposition: form-data; name="file"; filename="plano-escavacao-revisado.pdf"
+Content-Type: application/pdf
+
+< ./exemplo-documento.pdf
+------EscoramentoReplacement--
+
+### Remover documento
+DELETE {{apiUrl}}/admin/requests/{{requestId}}/documents/{{documentId}}
+Authorization: Bearer {{adminKey}}
+
+### Gerar URL administrativa de documento
+GET {{apiUrl}}/admin/requests/{{requestId}}/documents/{{documentId}}/download-url
+Authorization: Bearer {{adminKey}}

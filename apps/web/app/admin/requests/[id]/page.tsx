@@ -21,6 +21,9 @@ export default function AdminRequestDetailPage({ params }: { params: Promise<{ i
   const [addFile, setAddFile] = useState<File | null>(null);
   const [replaceFiles, setReplaceFiles] = useState<Record<string, File>>({});
   const [fields, setFields] = useState({ name: "", email: "", phone: "", description: "" });
+  const [savingFields, setSavingFields] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saveSuccess, setSaveSuccess] = useState("");
 
   async function load() {
     if (!key) return;
@@ -46,13 +49,19 @@ export default function AdminRequestDetailPage({ params }: { params: Promise<{ i
   async function saveFields(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!key || !data) return;
-    setError(""); setSuccess("");
+    setError(""); setSuccess(""); setSaveError(""); setSaveSuccess(""); setSavingFields(true);
     try {
       const result = await updateAdminRequest(key, id, fields);
       setData(result);
-      setSuccess("Dados cadastrais atualizados.");
+      setFields({ name: result.name, email: result.email, phone: result.phone, description: result.description });
+      setSaveSuccess("Dados cadastrais atualizados com sucesso.");
+      setSuccess("Dados cadastrais atualizados com sucesso.");
     } catch (caught) {
-      setError(caughtMessage(caught, "Não foi possível atualizar os dados."));
+      const message = caughtMessage(caught, "Não foi possível atualizar os dados cadastrais.");
+      setSaveError(message);
+      setError(message);
+    } finally {
+      setSavingFields(false);
     }
   }
 
@@ -171,7 +180,9 @@ export default function AdminRequestDetailPage({ params }: { params: Promise<{ i
                     <div className="field full"><label htmlFor="edit-phone">Telefone</label><input id="edit-phone" value={fields.phone} onChange={(event) => setFields({ ...fields, phone: event.target.value })} required /></div>
                     <div className="field full"><label htmlFor="edit-description">Descrição</label><textarea id="edit-description" value={fields.description} onChange={(event) => setFields({ ...fields, description: event.target.value })} required /></div>
                   </div>
-                  <div className="actions" style={{ marginTop: 16 }}><button className="button button-primary" type="submit">Salvar alterações</button></div>
+                  {saveError ? <Alert>{saveError}</Alert> : null}
+                  {saveSuccess ? <Alert tone="success">{saveSuccess}</Alert> : null}
+                  <div className="actions" style={{ marginTop: 16 }}><button className="button button-primary" type="submit" disabled={savingFields}>{savingFields ? "Salvando alterações..." : "Salvar alterações"}</button></div>
                 </fieldset>
               </form>
             </section>
@@ -189,8 +200,8 @@ export default function AdminRequestDetailPage({ params }: { params: Promise<{ i
                 <div className="document-list">
                   {data.documents.length === 0 ? <Alert tone="info">Nenhum documento ativo.</Alert> : data.documents.map((document) => (
                     <div className="document-row" key={document.id}>
-                      <div><div className="document-name">{document.originalName}</div><div className="document-meta"><span className="mono">{formatBytes(document.size)}</span> · {document.mimeType}</div></div>
-                      <div className="actions">
+                      <div className="document-info"><div className="document-name">{document.originalName}</div><div className="document-meta"><span className="mono">{formatBytes(document.size)}</span> · {document.mimeType}</div></div>
+                      <div className="document-actions">
                         <button className="button button-sm" type="button" onClick={() => downloadDocument(document)}>Baixar</button>
                         {!finalized ? <><label className="button button-sm" style={{ cursor: "pointer" }}>Substituir<input type="file" accept="application/pdf,image/png,image/jpeg" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) setReplaceFiles((current) => ({ ...current, [document.id]: file })); }} /></label>{replaceFiles[document.id] ? <button className="button button-sm button-primary" type="button" onClick={() => replaceDocument(document)}>Confirmar</button> : null}<button className="button button-sm button-danger" type="button" onClick={() => removeDocument(document)}>Remover</button></> : null}
                       </div>

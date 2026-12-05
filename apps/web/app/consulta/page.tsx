@@ -59,13 +59,13 @@ function ConsultaPage() {
             <div className="card-header"><h2>Resumo da solicitação</h2><StatusBadge status={requestData.status} /></div>
             <div className="card-body">
               <div className="summary-grid">
-                <div className="summary-item"><small>Identificador</small><p className="mono">{requestData.id}</p></div>
-                <div className="summary-item"><small>Cliente</small><p>{requestData.name}</p></div>
-                <div className="summary-item"><small>E-mail</small><p>{requestData.email}</p></div>
-                <div className="summary-item"><small>Telefone</small><p>{requestData.phone}</p></div>
-                <div className="summary-item"><small>Criada em</small><p className="mono">{formatDate(requestData.createdAt)}</p></div>
-                <div className="summary-item"><small>Atualizada em</small><p className="mono">{formatDate(requestData.updatedAt)}</p></div>
-                <div className="summary-item full"><small>Descrição</small><p>{requestData.description}</p></div>
+                <div className="summary-item min-w-0"><small>Identificador</small><p className="mono break-all">{requestData.id}</p></div>
+                <div className="summary-item min-w-0"><small>Cliente</small><p className="break-words">{requestData.name}</p></div>
+                <div className="summary-item min-w-0"><small>E-mail</small><p className="break-all">{requestData.email}</p></div>
+                <div className="summary-item min-w-0"><small>Telefone</small><p className="break-words">{requestData.phone}</p></div>
+                <div className="summary-item min-w-0"><small>Criada em</small><p className="mono break-words">{formatDate(requestData.createdAt)}</p></div>
+                <div className="summary-item min-w-0"><small>Atualizada em</small><p className="mono break-words">{formatDate(requestData.updatedAt)}</p></div>
+                <div className="summary-item summary-description full min-w-0"><small>Descrição</small><p className="break-words">{requestData.description}</p></div>
               </div>
               <h3 style={{ fontSize: 14, margin: "22px 0 6px" }}>Documentos ativos</h3>
               <div className="document-list">
