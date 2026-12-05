@@ -3,8 +3,14 @@ import express, { NextFunction, Request, Response } from "express";
 import helmet from "helmet";
 import { isDatabaseConnected } from "./infra/database/mongoose";
 import { errorMiddleware } from "./shared/errors/error-middleware";
+import { handleMulterError } from "./middlewares/upload.middleware";
+import { createRequestRouter, RequestRoutesDependencies } from "./modules/requests/request.routes";
 
-export function createApp(corsOrigin: string): express.Express {
+export interface AppDependencies {
+  requests: RequestRoutesDependencies;
+}
+
+export function createApp(corsOrigin: string, dependencies?: AppDependencies): express.Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -31,9 +37,11 @@ export function createApp(corsOrigin: string): express.Express {
     });
   });
 
-  app.use((_request: Request, _response: Response, next: NextFunction) => {
-    next();
-  });
+  if (dependencies) {
+    app.use(createRequestRouter(dependencies.requests));
+  }
+
+  app.use(handleMulterError);
   app.use(errorMiddleware);
 
   return app;

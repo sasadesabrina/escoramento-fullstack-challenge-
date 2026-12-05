@@ -17,13 +17,9 @@ describe("status transition machine", () => {
         } else if (current === "PENDING") {
           if (next !== "UNDER_REVIEW" && next !== "CANCELLED") {
             expectedCode = "INVALID_STATUS_TRANSITION";
-          } else if (current === next) {
-            expectedCode = "INVALID_STATUS_TRANSITION";
           }
         } else if (current === "UNDER_REVIEW") {
           if (next !== "APPROVED" && next !== "CANCELLED") {
-            expectedCode = "INVALID_STATUS_TRANSITION";
-          } else if (current === next) {
             expectedCode = "INVALID_STATUS_TRANSITION";
           }
         }

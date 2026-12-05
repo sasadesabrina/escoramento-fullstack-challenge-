@@ -2,12 +2,29 @@ import http from "node:http";
 import { createApp } from "./app";
 import { getEnvironment } from "./config/env";
 import { connectDatabase, disconnectDatabase } from "./infra/database/mongoose";
+import { S3FileStorage } from "./infra/storage/s3-file-storage";
+import { MongooseRequestStore } from "./modules/requests/mongoose-request-store";
 
 async function start(): Promise<void> {
   const environment = getEnvironment();
   await connectDatabase(environment.MONGODB_URI);
 
-  const app = createApp(environment.CORS_ORIGIN);
+  const storage = new S3FileStorage({
+    endpoint: environment.S3_ENDPOINT,
+    publicEndpoint: environment.S3_PUBLIC_ENDPOINT,
+    region: environment.S3_REGION,
+    bucket: environment.S3_BUCKET,
+    accessKeyId: environment.S3_ACCESS_KEY_ID,
+    secretAccessKey: environment.S3_SECRET_ACCESS_KEY,
+    forcePathStyle: environment.S3_FORCE_PATH_STYLE
+  });
+
+  const app = createApp(environment.CORS_ORIGIN, {
+    requests: {
+      storage,
+      requestStore: new MongooseRequestStore()
+    }
+  });
   const server = http.createServer(app);
 
   server.listen(environment.PORT, () => {
