@@ -43,7 +43,9 @@ export class S3FileStorage implements FileStorage {
       endpoint: options.endpoint,
       region: options.region,
       credentials,
-      forcePathStyle: options.forcePathStyle
+      forcePathStyle: options.forcePathStyle,
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED"
     });
     this.publicClient = new S3Client({
       endpoint: options.publicEndpoint,

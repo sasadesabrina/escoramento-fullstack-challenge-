@@ -82,6 +82,26 @@ td { vertical-align:middle; }
 .site-footer-inner span:first-child { color:var(--text); font-weight:700; }
 @media (max-width:800px) { .topbar { height:auto; } .topbar-inner { min-height:72px; align-items:flex-start; padding-top:10px; padding-bottom:10px; flex-direction:column; gap:8px; } .nav-links { width:100%; overflow-x:auto; } .nav-links a { white-space:nowrap; } .grid-two { grid-template-columns:1fr; } .form-grid, .summary-grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } .shell { padding:24px 16px 48px; } }
 
+.mobile-nav { display:none; }
+.mobile-nav-toggle { width:44px; height:44px; display:inline-grid; place-items:center; border:1px solid var(--border); border-radius:4px; background:#FFFFFF; color:var(--primary); cursor:pointer; }
+.mobile-nav-toggle:hover { border-color:var(--amber); background:#FFFBEB; }
+.mobile-nav-toggle svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+.mobile-nav-panel { position:absolute; top:calc(100% + 10px); right:0; z-index:30; width:min(320px,calc(100vw - 32px)); padding:8px; border:1px solid var(--border); background:#111827; box-shadow:0 12px 28px rgba(17,24,39,.2); }
+.mobile-nav-panel a { display:block; padding:14px 12px; border-bottom:1px solid rgba(228,228,231,.2); color:#FFFFFF; text-decoration:none; font-size:14px; font-weight:600; }
+.mobile-nav-panel a:last-child { border-bottom:0; }
+.mobile-nav-panel a:hover, .mobile-nav-panel a:focus-visible { background:#18181B; color:var(--amber); }
+@media (max-width:767px) {
+	.topbar-inner { position:relative; min-height:72px; align-items:center; padding:0 16px; flex-direction:row; gap:0; }
+	.nav-links { display:none; }
+	.mobile-nav { position:relative; display:block; }
+}
+@media (min-width:768px) {
+	.topbar { height:72px; }
+	.topbar-inner { min-height:72px; align-items:center; padding:0 24px; flex-direction:row; gap:0; }
+	.nav-links { display:flex; width:auto; overflow:visible; }
+	.mobile-nav { display:none; }
+}
+
 /* Resumo responsivo sem overflow horizontal */
 .min-w-0 { min-width:0; }
 .break-words { overflow-wrap:anywhere; word-break:normal; }
