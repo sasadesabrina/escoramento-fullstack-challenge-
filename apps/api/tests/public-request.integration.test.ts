@@ -210,4 +210,20 @@ describe("T3 public request integration", () => {
 
     expect(lastStatus).toBe(429);
   });
+
+  it("rate limits request creation after 15 requests from the same IP", async () => {
+    const { app } = createTestApp();
+    app.set("trust proxy", 1);
+    let response: request.Response | undefined;
+
+    for (let attempt = 0; attempt < 16; attempt += 1) {
+      response = await request(app)
+        .post("/requests")
+        .set("X-Forwarded-For", "198.51.100.17")
+        .field(validFields);
+    }
+
+    expect(response?.status).toBe(429);
+    expect(response?.body.error.code).toBe("RATE_LIMITED");
+  });
 });

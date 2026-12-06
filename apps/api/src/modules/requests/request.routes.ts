@@ -6,7 +6,7 @@ import { AppError } from "../../shared/errors/app-error";
 import { FileStorage } from "../../infra/storage/file-storage.interface";
 import { detectMimeType, generateOpaqueStorageKey, sanitizeOriginalName } from "../documents/file-validator";
 import { MAX_FILE_SIZE, filesUploadMiddleware } from "../../middlewares/upload.middleware";
-import { publicNoStoreMiddleware, publicRateLimit } from "../../middlewares/public.middleware";
+import { createRequestRateLimit, publicNoStoreMiddleware, publicRateLimit } from "../../middlewares/public.middleware";
 import { createRequestSchema } from "./request.schemas";
 import { RequestData, RequestDocumentData, toPublicRequestResponse } from "./request.model";
 import { RequestStore } from "./request-store.interface";
@@ -33,7 +33,7 @@ function notFound(): AppError {
 
 export function createRequestRouter(dependencies: RequestRoutesDependencies): Router {
   const router = Router();
-  router.post("/requests", filesUploadMiddleware, async (request: Request, response: Response, next: NextFunction) => {
+  router.post("/requests", createRequestRateLimit, filesUploadMiddleware, async (request: Request, response: Response, next: NextFunction) => {
     try {
       const result = createRequestSchema.safeParse(request.body);
       if (!result.success) {

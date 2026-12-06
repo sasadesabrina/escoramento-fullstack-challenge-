@@ -3,7 +3,7 @@
 > **Módulo Full Stack de Solicitações de Locação**  
 > Plataforma operacional para solicitação, consulta e gestão de equipamentos de escoramento de solos, estacas prancha e blindagens de vala.
 
-![Stack](https://img.shields.io/badge/Next.js-16.5-black) ![API](https://img.shields.io/badge/Express-5-111827) ![Database](https://img.shields.io/badge/MongoDB-7-47A248) ![Tests](https://img.shields.io/badge/Vitest-56%20testes-F5A?labelColor=18181B)
+![Stack](https://img.shields.io/badge/Next.js-16.5-black) ![API](https://img.shields.io/badge/Express-5-111827) ![Database](https://img.shields.io/badge/MongoDB-7-47A248) ![Tests](https://img.shields.io/badge/Vitest-61%20testes-F5A?labelColor=18181B)
 
 ## 1. Visão Geral
 
@@ -43,7 +43,7 @@ escoramento-fullstack-challenge/
 │   │   ├── src/modules/requests/    # solicitação, estados e store
 │   │   ├── src/modules/documents/   # regras e lifecycle dos anexos
 │   │   ├── src/infra/storage/       # adaptadores S3 e in-memory
-│   │   └── tests/                   # 56 testes Vitest/Supertest
+│   │   └── tests/                   # 61 testes Vitest/Supertest
 │   └── web/                         # Next.js App Router
 │       ├── app/                     # páginas públicas e admin
 │       ├── components/              # layout e componentes visuais
@@ -209,7 +209,7 @@ Além dessas rotas, `GET /health` informa disponibilidade da API e conexão Mong
 | `409` | `CONCURRENT_UPDATE` | Estado ou documento mudou entre leitura e escrita. |
 | `413` | `FILE_TOO_LARGE` | Arquivo acima de 10 MB. |
 | `415` | `UNSUPPORTED_FILE_TYPE` | Assinatura binária não aceita. |
-| `429` | `RATE_LIMITED` | Mais de 30 tentativas públicas por IP em 15 minutos. |
+| `429` | `RATE_LIMITED` | Mais de 15 criações por IP em `POST /requests` ou 30 tentativas por IP nas rotas `/public`, em 15 minutos. |
 | `503` | `STORAGE_UNAVAILABLE` | Serviço de armazenamento indisponível. |
 | `500` | `INTERNAL_ERROR` | Falha inesperada não mapeada. |
 
@@ -255,7 +255,7 @@ npm test
 npm run build
 ```
 
-Os **56 testes** cobrem validações Zod, máquinas de estado, *magic bytes*, limites de documentos, compensação S3/MongoDB, criação e consulta por token, rate limit público, rotas administrativas e cenários de concorrência. O build compila estritamente a API e gera o frontend Next.js.
+Os **61 testes** cobrem validações Zod, máquinas de estado, *magic bytes*, limites de documentos, persistência e concorrência no MongoDB real, compensação S3/MongoDB, criação e consulta por token, rate limits público e de criação, rotas administrativas e cenários de concorrência. O build compila estritamente a API e gera o frontend Next.js.
 
 Use [docs/api-requests.http](docs/api-requests.http) para testar manualmente as rotas via REST Client ou ferramenta equivalente.
 
