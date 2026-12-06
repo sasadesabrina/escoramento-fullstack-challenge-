@@ -6,8 +6,8 @@
 ![Stack](https://img.shields.io/badge/Next.js-16.5-black) ![API](https://img.shields.io/badge/Express-5-111827) ![Database](https://img.shields.io/badge/MongoDB-7-47A248) ![Tests](https://img.shields.io/badge/Vitest-61%20testes-F5A?labelColor=18181B)
 
 ### Demonstração Online (Ambiente de Avaliação)
-* **Frontend (Vercel):** https://vercel.app
-* **API (Render):** https://onrender.com
+* **Frontend (Vercel):** https://web-chi-lake-56.vercel.app/
+* **API (Render):** https://escoramento-api.onrender.com/
 * **Chave Administrativa de Demonstração (`ADMIN_API_KEY`):** `escoramento-admin-2026`
 * *Nota: A API utiliza instância gratuita no Render e hiberna após 15 minutos de inatividade; a primeira requisição pode levar ~30–50 segundos para inicializar.*
 
