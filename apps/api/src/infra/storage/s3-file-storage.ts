@@ -33,6 +33,22 @@ export class S3FileStorage implements FileStorage {
   private readonly internalClient: S3Client;
   private readonly publicClient: S3Client;
 
+  private logStorageError(operation: string, key: string, error: unknown): void {
+    console.error("storage_operation_failed", {
+      operation,
+      bucket: this.bucket,
+      key,
+      errorName: error instanceof Error ? error.name : "UnknownError",
+      errorCode: typeof error === "object" && error !== null && "Code" in error
+        ? String(error.Code)
+        : undefined,
+      httpStatusCode: typeof error === "object" && error !== null && "$metadata" in error
+        ? (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode
+        : undefined,
+      message: error instanceof Error ? error.message : String(error)
+    });
+  }
+
   constructor(options: S3FileStorageOptions) {
     this.bucket = options.bucket;
     const credentials = {
@@ -68,7 +84,8 @@ export class S3FileStorage implements FileStorage {
           "original-name": sanitizeDownloadName(input.originalName)
         }
       }));
-    } catch {
+    } catch (error: unknown) {
+      this.logStorageError("upload", input.key, error);
       throw new AppError(503, "STORAGE_UNAVAILABLE", "Serviço de armazenamento indisponível");
     }
   }
@@ -79,7 +96,8 @@ export class S3FileStorage implements FileStorage {
         Bucket: this.bucket,
         Key: key
       }));
-    } catch {
+    } catch (error: unknown) {
+      this.logStorageError("delete", key, error);
       throw new AppError(503, "STORAGE_UNAVAILABLE", "Serviço de armazenamento indisponível");
     }
   }
@@ -101,7 +119,8 @@ export class S3FileStorage implements FileStorage {
         }),
         { expiresIn: expiresInSeconds }
       );
-    } catch {
+    } catch (error: unknown) {
+      this.logStorageError("getSignedDownloadUrl", key, error);
       throw new AppError(503, "STORAGE_UNAVAILABLE", "Serviço de armazenamento indisponível");
     }
   }
